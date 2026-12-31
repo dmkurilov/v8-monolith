@@ -284,7 +284,8 @@ void HostFunctionCallback(const v8::FunctionCallbackInfo<v8::Value>& info) {
   auto ctx = iso->GetCurrentContext();
   auto* runtime = static_cast<Runtime*>(iso->GetData(0));
 
-  v8::Local<v8::String> name_str = info.Data().As<v8::String>();
+  v8::Local<v8::String> name_str =
+      info.DataV2().As<v8::Value>().As<v8::String>();
   v8::String::Utf8Value name_utf8(iso, name_str);
   std::string name(*name_utf8, static_cast<size_t>(name_utf8.length()));
 
