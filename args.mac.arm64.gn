@@ -17,7 +17,6 @@ v8_enable_gdbjit = false
 v8_enable_test_features = false
 enable_rust = false
 v8_enable_temporal_support = false
-v8_enable_i18n_support = false
 
 # === Hardening for running untrusted JS ===
 # Sandbox isolates V8 heap objects in a constrained virtual address space so a
@@ -30,6 +29,20 @@ v8_enable_pointer_compression = true
 # JIT bugs can reach in process memory.
 # WebAssembly is a large extra attack surface; disable for untrusted JS.
 v8_enable_webassembly = false
+
+# Seed string hashes, so JSON can't be crafted to make all its strings collide.
+# The first flag covers strings that look like numbers, the second all others.
+v8_enable_seeded_array_index_hash = true
+v8_use_default_hasher_secret = false
+# An optimization that needs the memory layout of the default hash settings.
+v8_enable_static_roots = false
+
+# Texts in different languages: Intl, normalize(), \p{...} in regexps.
+v8_enable_i18n_support = true
+# An experimental replacement of parts of ICU, needs Rust.
+v8_enable_ecma402_icu4x = false
+# Put the ICU data into the library, otherwise icudtl.dat must be shipped too.
+icu_use_data_file = false
 
 # Toolchain — V8's bundled clang + libc++ (system libstdc++ from GCC 13 trips
 # -Wctad-maybe-unsupported on std::atomic_ref usage in cppgc).
@@ -50,3 +63,5 @@ use_clang_modules = false
 # V8_COMPRESS_POINTERS, ...) so client code can opt in via -DV8_GN_HEADER and
 # get an ABI matching libv8_monolith.a.
 v8_generate_external_defines_header = true
+# V8's gc-info.cc doesn't compile with both this option and the header above.
+cppgc_enable_object_section_gcinfo = false
